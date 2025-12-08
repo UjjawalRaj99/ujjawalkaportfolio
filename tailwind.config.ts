@@ -81,6 +81,11 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        neon: {
+          pink: "#ff00c8",
+          cyan: "#00e5ff",
+          lime: "#a8ff00",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
