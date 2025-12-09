@@ -1,7 +1,7 @@
-import type { Express } from "express";
+﻿import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { contactFormSchema } from "@shared/schema";
+import { contactFormSchema } from "../shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
