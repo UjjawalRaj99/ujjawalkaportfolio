@@ -4,9 +4,21 @@ import { type Server } from "http";
 import viteConfig from "../vite.config";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import { nanoid } from "nanoid";
 
 const viteLogger = createLogger();
+
+// Get dirname compatibility helper
+const getDirname = () => {
+  try {
+    return import.meta.dirname || path.dirname(fileURLToPath(import.meta.url));
+  } catch {
+    return path.dirname(fileURLToPath(import.meta.url));
+  }
+};
+
+const __dirname = getDirname();
 
 export async function setupVite(server: Server, app: Express) {
   const serverOptions = {
@@ -15,8 +27,10 @@ export async function setupVite(server: Server, app: Express) {
     allowedHosts: true as const,
   };
 
+  const config = typeof viteConfig === "function" ? await viteConfig({ command: "serve", mode: "development" }) : viteConfig;
+
   const vite = await createViteServer({
-    ...viteConfig,
+    ...config,
     configFile: false,
     customLogger: {
       ...viteLogger,
@@ -36,7 +50,7 @@ export async function setupVite(server: Server, app: Express) {
 
     try {
       const clientTemplate = path.resolve(
-        import.meta.dirname,
+        __dirname,
         "..",
         "client",
         "index.html",

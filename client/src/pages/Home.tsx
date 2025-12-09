@@ -1,10 +1,13 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TransitionLink } from '@/components/TransitionLink';
 import Hero3D from '@/components/Hero3D';
 import { personalInfo } from '@/lib/data';
 
 export default function Home() {
+  const [imageError, setImageError] = useState(false);
+  
   const scrollToContent = () => {
     window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
   };
@@ -32,6 +35,41 @@ export default function Home() {
             <span className="font-mono text-sm" style={{ color: 'var(--neon-pink)' }}>
               Available for new projects
             </span>
+          </div>
+
+          {/* Profile Image */}
+          <div className="flex justify-center mb-8 animate-fade-in">
+            <div 
+              className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-2"
+              style={{
+                borderColor: 'var(--neon-pink)',
+                boxShadow: '0 0 30px rgba(255, 0, 200, 0.4)',
+              }}
+            >
+              {!imageError ? (
+                <img
+                  src="/images/profile.jpg"
+                  alt={personalInfo.name}
+                  className="w-full h-full object-cover"
+                  onError={() => setImageError(true)}
+                  loading="lazy"
+                />
+              ) : (
+                <div 
+                  className="w-full h-full flex items-center justify-center"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255,0,200,0.2), rgba(0,229,255,0.2))',
+                  }}
+                >
+                  <span 
+                    className="text-4xl md:text-5xl font-bold font-mono"
+                    style={{ color: 'var(--neon-pink)' }}
+                  >
+                    {personalInfo.name.charAt(0)}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           <h1 

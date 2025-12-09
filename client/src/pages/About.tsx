@@ -1,7 +1,10 @@
 import { GraduationCap, MapPin, Mail, Code2 } from 'lucide-react';
+import { useState } from 'react';
 import { personalInfo, education } from '@/lib/data';
 
 export default function About() {
+  const [imageError, setImageError] = useState(false);
+
   return (
     <div 
       className="min-h-screen pt-24 pb-16 px-4"
@@ -73,7 +76,7 @@ export default function About() {
 
           <div className="relative">
             <div 
-              className="aspect-square rounded-xl overflow-hidden"
+              className="aspect-square rounded-xl overflow-hidden relative"
               style={{
                 background: 'linear-gradient(135deg, rgba(255,0,200,0.2), rgba(0,229,255,0.2))',
                 border: '2px solid',
@@ -81,14 +84,24 @@ export default function About() {
                 boxShadow: '0 0 40px rgba(255, 0, 200, 0.2)',
               }}
             >
-              <div className="w-full h-full flex items-center justify-center">
-                <span 
-                  className="text-9xl font-bold font-mono opacity-30"
-                  style={{ color: 'var(--neon-pink)' }}
-                >
-                  {personalInfo.name.charAt(0)}
-                </span>
-              </div>
+              {!imageError ? (
+                <img
+                  src="/images/profile.jpg"
+                  alt={`${personalInfo.name} - ${personalInfo.title}`}
+                  className="w-full h-full object-cover"
+                  onError={() => setImageError(true)}
+                  loading="lazy"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <span 
+                    className="text-9xl font-bold font-mono opacity-30"
+                    style={{ color: 'var(--neon-pink)' }}
+                  >
+                    {personalInfo.name.charAt(0)}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div 

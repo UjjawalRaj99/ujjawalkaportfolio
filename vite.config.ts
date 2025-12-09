@@ -1,34 +1,53 @@
-import { defineConfig } from "vite";
+import { defineConfig, type ConfigEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import { fileURLToPath } from "url";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-export default defineConfig({
-  plugins: [
+// Helper to get dirname for import.meta.url
+const getDirname = () => {
+  try {
+    if (typeof import.meta.dirname !== "undefined") {
+      return import.meta.dirname;
+    }
+  } catch {
+    // Fallback for older Node versions
+  }
+  return path.dirname(fileURLToPath(import.meta.url));
+};
+
+const dirname = getDirname();
+
+export default defineConfig(async (env: ConfigEnv) => {
+  const plugins = [
     react(),
     runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
-      ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer(),
-          ),
-          await import("@replit/vite-plugin-dev-banner").then((m) =>
-            m.devBanner(),
-          ),
-        ]
-      : []),
-  ],
+  ];
+
+  // Only add Replit plugins if in Replit environment
+  if (process.env.NODE_ENV !== "production" && process.env.REPL_ID !== undefined) {
+    try {
+      const cartographer = await import("@replit/vite-plugin-cartographer");
+      const devBanner = await import("@replit/vite-plugin-dev-banner");
+      plugins.push(cartographer.cartographer(), devBanner.devBanner());
+    } catch (error) {
+      // Ignore if Replit plugins are not available
+      console.warn("Replit plugins not available:", error);
+    }
+  }
+
+  return {
+    plugins,
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "client", "src"),
-      "@shared": path.resolve(import.meta.dirname, "shared"),
-      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
+        "@": path.resolve(dirname, "client", "src"),
+        "@shared": path.resolve(dirname, "shared"),
+        "@assets": path.resolve(dirname, "attached_assets"),
     },
   },
-  root: path.resolve(import.meta.dirname, "client"),
+    root: path.resolve(dirname, "client"),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+      outDir: path.resolve(dirname, "dist/public"),
     emptyOutDir: true,
   },
   server: {
@@ -37,4 +56,5 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
+  };
 });
